@@ -28,7 +28,7 @@ export interface TauPoint {
   accuracy: number;
 }
 
-async function request<T>(path: string, options?: RequestInit): Promise<any> {
+async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     headers: { "Content-Type": "application/json" },
     ...options,
@@ -40,17 +40,17 @@ async function request<T>(path: string, options?: RequestInit): Promise<any> {
     throw new Error(data.error || `Request to ${path} failed`);
   }
   
-  // GLOBAL CLEAN FIX: If the response wraps the core data inside 'result', 'curve', or 'stats', 
-  // return it directly along with the raw payload so no frontend layouts break!
-  return {
+  // Combine everything securely and cast as T to satisfy the strict compiler
+  const formattedData = {
     ...data,
     ...(data.result ? data.result : {}),
-    // This protects components expecting raw properties directly on the response
     result: data.result,
     curve: data.curve,
     stats: data.stats,
     benchmarks: data.benchmarks
   };
+
+  return formattedData as any as T;
 }
 
 export function fetchStats() {
