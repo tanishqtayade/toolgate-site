@@ -54,7 +54,7 @@ export function Newsletter() {
           )}
           {status === "error" && <p className="text-sm text-[var(--color-warn)]">{message}</p>}
 
-          <Button as="a" href="https://github.com/toolgate/toolgate" variant="secondary" icon={<GithubIcon size={16} />}>
+          <Button as="a" href="https://github.com/tanishqtayade/toolgate" variant="secondary" icon={<GithubIcon size={16} />}>
             Star on GitHub
           </Button>
         </div>

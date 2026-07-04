@@ -2,13 +2,7 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { GithubIcon } from "./BrandIcons";
 import { Button } from "./Button";
-import { CodeBlock } from "./CodeBlock";
-
-const SNIPPET = `from toolgate import Gate
-
-gate = Gate(model, tau=0.5)
-if gate.needs_tool(prompt):
-    result = call_tool(prompt)`;
+import { LiveGateSimulation } from "./LiveGateSimulation";
 
 const BADGES = [
   { value: "48%", label: "fewer tool calls" },
@@ -54,7 +48,7 @@ export function Hero() {
             <Button as="a" href="#quickstart" size="lg" icon={<ArrowRight size={17} />}>
               Get Started
             </Button>
-            <Button as="a" href="https://github.com/toolgate/toolgate" variant="secondary" size="lg" icon={<GithubIcon size={17} />}>
+            <Button as="a" href="https://github.com/tanishqtayade/toolgate" variant="secondary" size="lg" icon={<GithubIcon size={17} />}>
               View on GitHub
             </Button>
           </div>
@@ -75,18 +69,7 @@ export function Hero() {
           transition={{ duration: 0.7, ease: "easeOut", delay: 0.15 }}
           className="relative"
         >
-          <div className="glow-ring rounded-xl">
-            <CodeBlock code={SNIPPET} language="python" filename="agent.py" />
-          </div>
-          <motion.div
-            className="absolute -bottom-6 -left-6 glass rounded-lg px-4 py-3 text-xs font-mono hidden sm:block"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.5 }}
-          >
-            <span className="text-[var(--color-good)]">tool_needed=False</span>
-            <div className="text-[var(--color-text-dim)] mt-0.5">p = 0.12, τ = 0.50</div>
-          </motion.div>
+          <LiveGateSimulation />
         </motion.div>
       </div>
     </section>

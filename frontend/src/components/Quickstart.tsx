@@ -9,7 +9,7 @@ const TABS = [
     code: `pip install toolgate
 
 # or, from source
-git clone https://github.com/toolgate/toolgate
+git clone https://github.com/tanishqtayade/toolgate
 cd toolgate && pip install -e .`,
   },
   {

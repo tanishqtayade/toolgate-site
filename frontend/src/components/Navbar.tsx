@@ -55,7 +55,7 @@ export function Navbar({ stars, theme, onToggleTheme }: NavbarProps) {
           </button>
           <Button
             as="a"
-            href="https://github.com/toolgate/toolgate"
+            href="https://github.com/tanishqtayade/toolgate"
             variant="secondary"
             size="md"
             icon={<Star size={15} />}
@@ -84,7 +84,7 @@ export function Navbar({ stars, theme, onToggleTheme }: NavbarProps) {
             </a>
           ))}
           <div className="flex items-center gap-3 pt-2">
-            <Button as="a" href="https://github.com/toolgate/toolgate" variant="secondary" icon={<Star size={15} />}>
+            <Button as="a" href="https://github.com/tanishqtayade/toolgate" variant="secondary" icon={<Star size={15} />}>
               Star
             </Button>
             <Button as="a" href="#quickstart" variant="primary">

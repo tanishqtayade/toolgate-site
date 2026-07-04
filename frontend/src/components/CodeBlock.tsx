@@ -10,31 +10,33 @@ interface CodeBlockProps {
 // Lightweight, dependency-free syntax highlighting. Not a full tokenizer —
 // just enough visual structure (keywords, strings, comments, numbers) to
 // make code blocks feel alive without pulling in Prism/Shiki.
-const KEYWORDS =
-  /\b(import|from|def|class|return|if|else|elif|for|while|in|as|with|try|except|True|False|None|await|async|const|let|var|function|export|default|new|npm|pip|install|run|cd)\b/g;
-const STRINGS = /("[^"\n]*"|'[^'\n]*'|`[^`]*`)/g;
-const COMMENTS = /(#.*$|\/\/.*$)/gm;
-const NUMBERS = /\b(\d+\.?\d*)\b/g;
+//
+// IMPORTANT: this runs as a SINGLE combined regex pass. Running separate
+// sequential .replace() passes (comments, then strings, then keywords, then
+// numbers) is tempting but breaks: each pass's stashed placeholder text
+// contains digits (e.g. a "\u0000{index}\u0000" marker), and a later NUMBERS
+// pass will happily match digits *inside* an earlier pass's placeholder,
+// corrupting it. A single alternation regex avoids this entirely since each
+// character position is only ever matched once.
+const TOKEN_PATTERN =
+  /(#.*$|\/\/.*$)|("[^"\n]*"|'[^'\n]*'|`[^`]*`)|(\b(?:import|from|def|class|return|if|else|elif|for|while|in|as|with|try|except|True|False|None|await|async|const|let|var|function|export|default|new)\b)|(\b\d+\.?\d*\b)/gm;
 
-function highlight(code: string) {
+function highlight(code: string): string {
   const escaped = code
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
 
-  const placeholders: string[] = [];
-  const stash = (html: string) => {
-    placeholders.push(html);
-    return `\u0000${placeholders.length - 1}\u0000`;
-  };
-
-  let result = escaped.replace(COMMENTS, (m) => stash(`<span class="text-[#6b6b7b] italic">${m}</span>`));
-  result = result.replace(STRINGS, (m) => stash(`<span class="text-[#a5d6a7]">${m}</span>`));
-  result = result.replace(KEYWORDS, (m) => stash(`<span class="text-[#c792ea]">${m}</span>`));
-  result = result.replace(NUMBERS, (m) => stash(`<span class="text-[#f78c6c]">${m}</span>`));
-
-  result = result.replace(/\u0000(\d+)\u0000/g, (_m, i) => placeholders[Number(i)]);
-  return result;
+  return escaped.replace(
+    TOKEN_PATTERN,
+    (match, comment, string, keyword, number) => {
+      if (comment) return `<span class="text-[#6b6b7b] italic">${comment}</span>`;
+      if (string) return `<span class="text-[#a5d6a7]">${string}</span>`;
+      if (keyword) return `<span class="text-[#c792ea]">${keyword}</span>`;
+      if (number) return `<span class="text-[#f78c6c]">${number}</span>`;
+      return match;
+    }
+  );
 }
 
 export function CodeBlock({ code, language = "text", filename }: CodeBlockProps) {

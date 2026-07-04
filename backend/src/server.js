@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import { addSubscriber, subscriberCount } from "./db.js";
 import { analyzePrompt, tauCurve } from "./playgroundLogic.js";
 import { getStats, benchmarks } from "./statsData.js";
+import { getGithubStats } from "./githubStats.js";
 
 dotenv.config();
 
@@ -42,10 +43,22 @@ app.post("/api/newsletter", (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
-// Stats (mock GitHub stars / downloads / benchmarks)
+// Stats — real GitHub stars merged with existing mock downloads/contributors,
+// plus the existing benchmarks object, unchanged.
 // ---------------------------------------------------------------------------
-app.get("/api/stats", (_req, res) => {
-  res.json({ ok: true, stats: getStats(), benchmarks });
+app.get("/api/stats", async (req, res) => {
+  const github = await getGithubStats();
+  const mockStats = getStats();
+
+  res.json({
+    ok: true,
+    stats: {
+      ...mockStats,
+      stars: github.live ? github.stars : mockStats.stars, // real when available, mock fallback otherwise
+      updatedAt: github.updatedAt,
+    },
+    benchmarks,
+  });
 });
 
 // ---------------------------------------------------------------------------
