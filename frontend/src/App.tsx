@@ -27,12 +27,20 @@ export default function App() {
 
   useEffect(() => {
     fetchStats()
-      .then((res) => {
-        setStats(res.stats);
-        setBenchmarks(res.benchmarks);
+      .then((res: any) => {
+        // Extract dynamically whether the backend returned nested properties or direct values
+        const targetStats = res?.stats || res;
+        const targetBenchmarks = res?.benchmarks || res;
+
+        if (targetStats && typeof targetStats === 'object') {
+          setStats(targetStats);
+        }
+        if (targetBenchmarks && typeof targetBenchmarks === 'object' && ('headline' in targetBenchmarks || 'comparisonTable' in targetBenchmarks)) {
+          setBenchmarks(targetBenchmarks);
+        }
       })
-      .catch(() => {
-        /* backend offline — sections that need stats simply render placeholders */
+      .catch((err) => {
+        console.error("Data load failed:", err);
       });
   }, []);
 
