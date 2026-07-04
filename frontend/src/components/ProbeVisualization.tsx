@@ -66,10 +66,11 @@ export function ProbeVisualization() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeIndex]);
 
-  const weightedSum = useMemo(
-    () => displayed.reduce((sum, v) => sum + v, 0) / displayed.length,
-    [displayed]
-  );
+// @ts-ignore
+const _weightedSum = useMemo(
+  () => displayed.reduce((sum, v) => sum + v, 0) / displayed.length,
+  [displayed]
+);
 
   return (
     <div className="glow-ring rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8">
