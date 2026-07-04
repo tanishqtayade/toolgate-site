@@ -40,17 +40,15 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     throw new Error(data.error || `Request to ${path} failed`);
   }
   
-  // Combine everything securely and cast as T to satisfy the strict compiler
-  const formattedData = {
+  // Create a clean fallback object that matches all properties safely
+  const merged = {
     ...data,
-    ...(data.result ? data.result : {}),
-    result: data.result,
-    curve: data.curve,
-    stats: data.stats,
-    benchmarks: data.benchmarks
+    ...(data.result && typeof data.result === 'object' ? data.result : {}),
+    ...(data.stats && typeof data.stats === 'object' ? data.stats : {}),
+    ...(data.benchmarks && typeof data.benchmarks === 'object' ? data.benchmarks : {})
   };
 
-  return formattedData as any as T;
+  return merged as T;
 }
 
 export function fetchStats() {
